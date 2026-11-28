@@ -5,6 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login } from "@/api/auth/auth";
 import BrandLogo from "@/components/BrandLogo";
+import { setAuthToken } from "@/helpers/authToken";
+
+const homeForRole = (role) => {
+  if (role === "admin" || role === "sales_executive") return "/dashboard";
+  return "/";
+};
 
 const Login = () => {
   const navigate = useNavigate();
@@ -23,8 +29,8 @@ const Login = () => {
 
     try {
       const data = await login(form);
-      const role = data.user?.role;
-      navigate(role === "sales_executive" ? "/dashboard" : "/");
+      if (data.token) setAuthToken(data.token);
+      navigate(homeForRole(data.user?.role));
     } catch (err) {
       setError(err.response?.data?.message || "Failed to login");
     } finally {

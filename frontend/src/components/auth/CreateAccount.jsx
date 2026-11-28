@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createAccount } from "@/api/auth/auth";
+import { setAuthToken } from "@/helpers/authToken";
 import { toast } from "@/components/ui/toast";
 import BrandLogo from "@/components/BrandLogo";
 
@@ -28,11 +29,12 @@ const CreateAccount = () => {
     setLoading(true);
 
     try {
-      await createAccount(form);
+      const data = await createAccount(form);
+      if (data.token) setAuthToken(data.token);
       toast.add({
         type: "success",
         title: "Account created",
-        description: "Welcome to Zentro!",
+        description: "Welcome to Virar Organics!",
       });
       navigate("/");
     } catch (err) {

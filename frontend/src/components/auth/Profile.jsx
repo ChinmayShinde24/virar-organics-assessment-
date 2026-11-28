@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getMe, logout, updateProfile } from "@/api/auth/auth";
+import { clearAuthToken } from "@/helpers/authToken";
 import { toast } from "@/components/ui/toast";
 
 const emptyAddress = {
@@ -182,6 +183,7 @@ const Profile = ({ open, onClose }) => {
 
     try {
       await logout();
+      clearAuthToken();
       toast.add({
         type: "success",
         title: "Logged out",
@@ -190,11 +192,13 @@ const Profile = ({ open, onClose }) => {
       onClose?.();
       navigate("/login");
     } catch (err) {
+      clearAuthToken();
       toast.add({
         type: "error",
         title: "Logout failed",
         description: err.response?.data?.message || "Please try again.",
       });
+      navigate("/login");
     } finally {
       setLoggingOut(false);
     }
