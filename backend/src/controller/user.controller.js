@@ -26,10 +26,13 @@ const toPublicUser = (user) => ({
 });
 
 
+const isProd = process.env.NODE_ENV === "production";
+
+// Cross-site frontend (e.g. Vercel) + API (Render) needs SameSite=None; Secure
 const COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
+  secure: isProd,
+  sameSite: isProd ? "none" : "lax",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
@@ -48,8 +51,8 @@ const setAuthCookies = (res, userId, role) => {
 const clearAuthCookies = (res) => {
   const clearOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
   };
 
   res.clearCookie("token", clearOptions);
