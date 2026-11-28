@@ -20,9 +20,22 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const status = error.response?.status;
+    const url = String(error.config?.url || "");
+    const hadBearer = Boolean(
+      error.config?.headers?.Authorization ||
+        error.config?.headers?.authorization
+    );
+
+    // Only drop the stored token when the server rejected our Bearer on a
+    // session check — not on login failures or cookie-only 401s.
+    const isSessionCheck =
+      url.includes("/api/auth/me") || url.includes("/api/auth/logout");
+
+    if (status === 401 && hadBearer && isSessionCheck) {
       clearAuthToken();
     }
+
     return Promise.reject(error);
   }
 );
