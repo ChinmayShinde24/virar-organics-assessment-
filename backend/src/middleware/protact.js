@@ -1,9 +1,21 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
+const getToken = (req) => {
+  const cookieToken = req.cookies?.token;
+  if (cookieToken) return cookieToken;
+
+  const header = req.headers.authorization || "";
+  if (header.startsWith("Bearer ")) {
+    return header.slice(7).trim();
+  }
+
+  return null;
+};
+
 export const protect = async (req, res, next) => {
   try {
-    const token = req.cookies?.token;
+    const token = getToken(req);
 
     if (!token) {
       return res.status(401).json({

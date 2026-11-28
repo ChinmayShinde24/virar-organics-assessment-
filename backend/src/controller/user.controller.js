@@ -33,6 +33,7 @@ const COOKIE_OPTIONS = {
   httpOnly: true,
   secure: isProd,
   sameSite: isProd ? "none" : "lax",
+  path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
@@ -46,6 +47,8 @@ const setAuthCookies = (res, userId, role) => {
   res.cookie("token", token, COOKIE_OPTIONS);
   res.cookie("_id", String(userId), COOKIE_OPTIONS);
   res.cookie("role", role, COOKIE_OPTIONS);
+
+  return token;
 };
 
 const clearAuthCookies = (res) => {
@@ -53,6 +56,7 @@ const clearAuthCookies = (res) => {
     httpOnly: true,
     secure: isProd,
     sameSite: isProd ? "none" : "lax",
+    path: "/",
   };
 
   res.clearCookie("token", clearOptions);
@@ -92,11 +96,12 @@ export const createAccount = async (req, res) => {
       ...(address && { address }),
     });
 
-    setAuthCookies(res, user._id, user.role);
+    const token = setAuthCookies(res, user._id, user.role);
 
     return res.status(201).json({
       success: true,
       message: "Account created successfully",
+      token,
       user: {
         _id: user._id,
         name: user.name,
@@ -388,12 +393,12 @@ export const login = async (req, res) => {
       });
     }
 
-    setAuthCookies(res, user._id, user.role);
+    const token = setAuthCookies(res, user._id, user.role);
 
     return res.status(200).json({
       success: true,
       message: "Login successful",
-
+      token,
       user: {
         _id: user._id,
         name: user.name,

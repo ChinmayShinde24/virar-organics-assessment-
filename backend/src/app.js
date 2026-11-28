@@ -12,6 +12,9 @@ import searchRoutes from "./route/search.routes.js";
 
 const app = express();
 
+// Required on Render (proxy) so secure cookies work correctly
+app.set("trust proxy", 1);
+
 app.use(
   express.json({
     verify: (req, _res, buf) => {
