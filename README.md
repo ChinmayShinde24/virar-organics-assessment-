@@ -181,3 +181,35 @@ Order.findOneAndUpdate(
 3. Webhook signature failures are rejected; after a valid signature we respond `200` so Razorpay does not retry forever for handled events.
 
 So even if the user never comes back to the frontend, the webhook still marks the order **Paid**, and a later verify (or a duplicate webhook) is a safe no-op.
+
+---
+
+## Live demo
+
+**App URL:** https://virar-organics-assessment-1.onrender.com  
+
+**API URL:** https://virar-organics-assessment.onrender.com
+
+### Test logins (all roles)
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `testadmin@gmail.com` | `testadmin@gmail.com` |
+| Sales executive | `testsales@gmail.com` | `testsales@gmail.com` |
+| Customer | `testcustomer@gmail.com` | `testcustomer@gmail.com` |
+
+---
+
+## PART 4 – Brief ops / reflection answers
+
+### a) Domain on GoDaddy, hosting + business email on Hostinger — emails go to spam. What do you set up and check?
+
+Point the domain’s DNS correctly: Hostinger nameservers or GoDaddy A/`CNAME` records for the site, and Hostinger MX records for email. On Hostinger, set up **SPF**, **DKIM**, and **DMARC** TXT records for the domain (these prove the mail is allowed to send as that domain). Send a test mail and check headers in Gmail (“Show original”) to confirm SPF/DKIM pass. Make sure the From address matches the domain, avoid spammy subject/body, and warm up a new domain slowly. Check the sender IP/domain on blacklists and that reverse DNS (PTR) looks sane. If web and mail are split across GoDaddy and Hostinger, keep MX/SPF/DKIM on the mail host and don’t leave conflicting old MX/SPF records.
+
+### b) Website shows “502 Bad Gateway” at night during a sale. What do you do, step by step?
+
+Confirm it’s not only one user/device (hard refresh, another network). Check the host/status page and app/proxy logs (Render/Nginx/Cloudflare) for restarts, OOM, or upstream timeouts. Look at CPU/RAM/DB connections around the spike — free tiers often sleep or hit limits under sale traffic. Restart the web service if it’s hung, then scale up or raise instance size if load is real. Verify MongoDB/Atlas isn’t maxed on connections or CPU. If a CDN/proxy is in front, purge/check origin health. After recovery, add monitoring/alerts, raise resources for peak hours, and note what failed so it doesn’t repeat next sale.
+
+### c) What did you not finish, and what would you improve with more time?
+
+With more time I would add stronger customer support automation, including a store chatbot built with LangChain so shoppers can ask about products, orders, and FAQs without waiting for a human. I would also improve live order tracking so customers can see packing and delivery status in real time after payment. On top of that I would polish notifications (email/SMS on order paid, shipped, cancelled), richer admin analytics, and automated regression tests around cart stock races and Razorpay webhooks. The core store, roles, payments, and race/webhook handling are in place; the next layer is support UX and operational polish.
