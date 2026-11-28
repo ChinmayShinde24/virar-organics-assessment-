@@ -27,14 +27,19 @@ const toPublicUser = (user) => ({
 
 
 const isProd = process.env.NODE_ENV === "production";
+// Cross-site SPA (Vercel) calling API (Render) needs SameSite=None; Secure.
+// Force via CROSS_SITE_COOKIES=true if NODE_ENV is not production on the host.
+const crossSiteCookies =
+  isProd || process.env.CROSS_SITE_COOKIES === "true";
 
-// Cross-site frontend (e.g. Vercel) + API (Render) needs SameSite=None; Secure
 const COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: isProd,
-  sameSite: isProd ? "none" : "lax",
+  secure: crossSiteCookies,
+  sameSite: crossSiteCookies ? "none" : "lax",
   path: "/",
   maxAge: 7 * 24 * 60 * 60 * 1000,
+  // CHIPS: helps Chrome keep third-party cookies for this top-level site
+  ...(crossSiteCookies ? { partitioned: true } : {}),
 };
 
 const setAuthCookies = (res, userId, role) => {
@@ -54,9 +59,10 @@ const setAuthCookies = (res, userId, role) => {
 const clearAuthCookies = (res) => {
   const clearOptions = {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? "none" : "lax",
+    secure: crossSiteCookies,
+    sameSite: crossSiteCookies ? "none" : "lax",
     path: "/",
+    ...(crossSiteCookies ? { partitioned: true } : {}),
   };
 
   res.clearCookie("token", clearOptions);

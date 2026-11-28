@@ -2,15 +2,15 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 const getToken = (req) => {
-  const cookieToken = req.cookies?.token;
-  if (cookieToken) return cookieToken;
-
+  // Prefer Bearer: cross-site cookies (Vercel → Render) are often blocked or
+  // stale; localStorage token is the reliable source for the SPA.
   const header = req.headers.authorization || "";
   if (header.startsWith("Bearer ")) {
-    return header.slice(7).trim();
+    const bearer = header.slice(7).trim();
+    if (bearer) return bearer;
   }
 
-  return null;
+  return req.cookies?.token || null;
 };
 
 export const protect = async (req, res, next) => {
